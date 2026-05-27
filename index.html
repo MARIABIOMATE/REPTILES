@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOS REPTILES - Test rápido</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --marron-fondo:#2a1408;
+    --marron-medio:#6b3a1c;
+    --terracota:#c2570c;
+    --naranja:#ff8a34;
+    --naranja-claro:#ffc68a;
+    --crema:#fff1d6;
+    --amarillo:#ffd23f;
+    --verde-ok:#4cd97a;
+    --verde-ok-osc:#0f9c4a;
+    --rojo:#ff5874;
+    --rojo-osc:#d62f4d;
+    --blanco:#ffffff;
+    --texto-osc:#3a1d08;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    font-family:'Nunito',sans-serif;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(255,138,52,.35), transparent 45%),
+      radial-gradient(circle at 85% 80%, rgba(194,87,12,.5), transparent 50%),
+      linear-gradient(180deg, var(--marron-medio) 0%, var(--marron-fondo) 100%);
+    color:var(--blanco);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* motas decorativas (como brasas o polvo cálido subiendo) */
+  .burbuja{
+    position:fixed;
+    bottom:-60px;
+    border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, rgba(255,200,140,.55), rgba(255,140,60,.06));
+    border:1px solid rgba(255,200,140,.2);
+    animation:subir linear infinite;
+    z-index:0;
+    pointer-events:none;
+  }
+  @keyframes subir{
+    0%{transform:translateY(0) translateX(0);opacity:0;}
+    10%{opacity:.7;}
+    90%{opacity:.5;}
+    100%{transform:translateY(-115vh) translateX(40px);opacity:0;}
+  }
+
+  .marco{
+    width:100%;
+    max-width:640px;
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.18);
+    border-radius:28px;
+    padding:26px 24px 30px;
+    box-shadow:0 24px 60px rgba(0,0,0,.5);
+    backdrop-filter:blur(6px);
+    position:relative;
+    z-index:1;
+  }
+
+  h1{
+    font-family:'Fredoka',sans-serif;
+    font-weight:700;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    text-align:center;
+    line-height:1.05;
+  }
+
+  /* ---------- INICIO ---------- */
+  #inicio{text-align:center;animation:aparece .5s ease;}
+  #inicio .titulo-grande{
+    font-size:clamp(2.2rem,8.5vw,3.4rem);
+    background:linear-gradient(180deg,var(--naranja-claro),var(--naranja));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 4px 0 rgba(0,0,0,.2);
+    margin-bottom:6px;
+  }
+  #inicio .sub{
+    font-family:'Fredoka',sans-serif;
+    font-size:1.15rem;color:var(--crema);margin-bottom:20px;font-weight:500;
+  }
+  .tarjeta-info{
+    background:rgba(42,20,8,.6);
+    border:1px solid rgba(255,255,255,.15);
+    border-radius:18px;
+    padding:16px 20px;
+    margin:0 auto 22px;
+    text-align:left;
+    font-size:1rem;
+    line-height:1.6;
+    max-width:440px;
+  }
+  .tarjeta-info b{color:var(--naranja-claro);}
+  .tarjeta-info .linea{display:flex;align-items:center;gap:10px;margin:6px 0;}
+  .punto{width:11px;height:11px;border-radius:50%;flex-shrink:0;}
+  .punto.t{background:var(--naranja);}
+  .punto.a{background:var(--amarillo);}
+  .punto.c{background:var(--terracota);}
+
+  /* ---------- NOMBRE ---------- */
+  .campo-nombre{max-width:440px;margin:0 auto 22px;text-align:left;}
+  .campo-nombre label{
+    display:block;font-family:'Fredoka',sans-serif;font-weight:500;
+    color:var(--crema);margin-bottom:8px;font-size:1.05rem;
+  }
+  #nombre{
+    width:100%;
+    font-family:'Nunito',sans-serif;font-weight:700;font-size:1.1rem;
+    padding:14px 18px;border-radius:14px;border:3px solid transparent;
+    background:rgba(255,255,255,.95);color:var(--texto-osc);
+    outline:none;transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  #nombre::placeholder{color:#a08160;font-weight:600;}
+  #nombre:focus{border-color:var(--naranja);}
+  #nombre.error{border-color:var(--rojo);animation:tiembla .35s;}
+  .aviso-nombre{display:none;color:#ffd0d8;font-weight:700;margin-top:8px;font-size:.95rem;}
+  @keyframes tiembla{0%,100%{transform:translateX(0);}25%{transform:translateX(-7px);}75%{transform:translateX(7px);}}
+
+  /* ---------- BOTONES ---------- */
+  .btn{
+    font-family:'Fredoka',sans-serif;
+    font-weight:600;
+    font-size:1.25rem;
+    letter-spacing:.5px;
+    border:none;
+    border-radius:50px;
+    padding:15px 42px;
+    cursor:pointer;
+    color:var(--texto-osc);
+    background:linear-gradient(180deg,var(--amarillo),#ffba08);
+    box-shadow:0 6px 0 #c98a00, 0 12px 22px rgba(0,0,0,.4);
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .btn:hover{transform:translateY(-2px);}
+  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c98a00,0 6px 12px rgba(0,0,0,.35);}
+
+  /* ---------- BARRA QUIZ ---------- */
+  .barra-top{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:14px;gap:14px;
+  }
+  .nombre-jug{
+    font-family:'Fredoka',sans-serif;font-size:.95rem;color:var(--naranja-claro);
+    font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%;
+  }
+  .marcador{
+    font-family:'Fredoka',sans-serif;font-weight:600;
+    background:var(--amarillo);color:var(--texto-osc);
+    padding:6px 16px;border-radius:30px;font-size:1rem;white-space:nowrap;
+    box-shadow:0 4px 0 #c98a00;
+  }
+  .contador{
+    font-family:'Fredoka',sans-serif;font-size:.9rem;color:var(--crema);
+    margin-bottom:6px;font-weight:500;
+  }
+  .progreso{
+    height:12px;width:100%;
+    background:rgba(0,0,0,.35);
+    border-radius:20px;overflow:hidden;margin-bottom:22px;
+    border:1px solid rgba(255,255,255,.15);
+  }
+  .progreso-relleno{
+    height:100%;width:0%;
+    background:linear-gradient(90deg,var(--terracota),var(--naranja-claro));
+    border-radius:20px;transition:width .4s ease;
+  }
+
+  /* ---------- PREGUNTA ---------- */
+  .etiqueta-tema{
+    display:inline-block;
+    font-family:'Fredoka',sans-serif;
+    font-size:.8rem;font-weight:500;letter-spacing:1px;text-transform:uppercase;
+    background:rgba(255,138,52,.2);
+    color:var(--naranja-claro);
+    border:1px solid rgba(255,138,52,.45);
+    padding:4px 14px;border-radius:30px;margin-bottom:12px;
+  }
+  .pregunta{
+    font-family:'Fredoka',sans-serif;
+    font-weight:500;
+    font-size:clamp(1.3rem,4.6vw,1.7rem);
+    line-height:1.25;
+    margin-bottom:20px;
+    animation:aparece .35s ease;
+  }
+  .opciones{display:flex;flex-direction:column;gap:12px;}
+  .opcion{
+    font-family:'Nunito',sans-serif;
+    font-weight:700;
+    font-size:1.08rem;
+    text-align:left;
+    background:rgba(255,255,255,.95);
+    color:var(--texto-osc);
+    border:3px solid transparent;
+    border-radius:16px;
+    padding:15px 18px;
+    cursor:pointer;
+    transition:transform .1s ease, background .15s ease, border-color .15s ease;
+    box-shadow:0 5px 0 rgba(0,0,0,.3);
+  }
+  .opcion:hover:not(.bloqueada){transform:translateY(-2px);background:#fff;border-color:var(--naranja);}
+  .opcion.bloqueada{cursor:default;}
+  .opcion.correcta{
+    background:linear-gradient(180deg,#b6f7c9,var(--verde-ok));
+    border-color:var(--verde-ok-osc);color:#063d1e;
+  }
+  .opcion.incorrecta{
+    background:linear-gradient(180deg,#ffc1cd,var(--rojo));
+    border-color:var(--rojo-osc);color:#4d0011;
+  }
+
+  /* ---------- FEEDBACK ---------- */
+  .feedback{
+    margin-top:18px;
+    border-radius:16px;
+    padding:14px 18px;
+    font-size:1.02rem;
+    line-height:1.5;
+    display:none;
+    animation:aparece .3s ease;
+  }
+  .feedback.ok{background:rgba(76,217,122,.18);border:1px solid var(--verde-ok);}
+  .feedback.mal{background:rgba(255,88,116,.18);border:1px solid var(--rojo);}
+  .feedback .res{font-family:'Fredoka',sans-serif;font-weight:600;display:block;margin-bottom:4px;font-size:1.1rem;}
+  .feedback.ok .res{color:#b6f7c9;}
+  .feedback.mal .res{color:#ffb3c0;}
+
+  .pie-quiz{margin-top:20px;text-align:center;min-height:60px;}
+
+  /* ---------- RESULTADO ---------- */
+  #resultado{text-align:center;display:none;animation:aparece .5s ease;}
+  #resultado .titulo-grande{
+    font-family:'Fredoka',sans-serif;font-weight:700;
+    font-size:clamp(1.9rem,6.5vw,2.6rem);color:var(--naranja-claro);margin-bottom:4px;
+  }
+  .circulo-nota{
+    width:170px;height:170px;border-radius:50%;
+    margin:18px auto;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:conic-gradient(var(--naranja) var(--ang,0deg), rgba(255,255,255,.12) 0deg);
+    box-shadow:0 10px 30px rgba(0,0,0,.5);
+    position:relative;
+  }
+  .circulo-nota::before{
+    content:"";position:absolute;inset:14px;border-radius:50%;
+    background:var(--marron-fondo);
+  }
+  .circulo-nota .dato{position:relative;z-index:1;}
+  .circulo-nota .grande{font-family:'Fredoka',sans-serif;font-weight:700;font-size:2.6rem;color:var(--blanco);line-height:1;}
+  .circulo-nota .peq{font-family:'Nunito',sans-serif;font-weight:700;color:var(--crema);font-size:1rem;margin-top:4px;}
+  .mensaje-final{
+    font-family:'Fredoka',sans-serif;font-weight:500;
+    font-size:1.25rem;color:var(--crema);margin:8px 0 22px;
+  }
+
+  @keyframes aparece{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes latido{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+  .latido{animation:latido .4s ease;}
+
+  @media(max-width:480px){
+    .marco{padding:22px 16px 26px;border-radius:22px;}
+    .btn{font-size:1.1rem;padding:14px 34px;}
+    .opcion{font-size:1rem;padding:13px 15px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="marco">
+
+  <!-- ===== INICIO ===== -->
+  <section id="inicio">
+    <h1 class="titulo-grande">Los Reptiles</h1>
+    <p class="sub">Test completo &middot; 1º ESO</p>
+
+    <div class="campo-nombre">
+      <label for="nombre">Escribe tu nombre para empezar:</label>
+      <input id="nombre" type="text" maxlength="40" placeholder="Tu nombre y apellido" autocomplete="off"
+             onkeydown="if(event.key==='Enter'){empezar();}">
+      <div class="aviso-nombre" id="aviso-nombre">Escribe tu nombre antes de empezar.</div>
+    </div>
+
+    <div class="tarjeta-info">
+      <div class="linea"><span class="punto t"></span> <span><b>39 preguntas</b> que cubren <b>casi todo el tema</b>.</span></div>
+      <div class="linea"><span class="punto a"></span> <span>Acierta para sumar <b>puntos</b> y subir tu marcador.</span></div>
+      <div class="linea"><span class="punto c"></span> <span>Tras cada respuesta verás <b>la explicación</b>.</span></div>
+    </div>
+    <button class="btn" onclick="empezar()">¡Empezar!</button>
+  </section>
+
+  <!-- ===== QUIZ ===== -->
+  <section id="quiz" style="display:none;">
+    <div class="barra-top">
+      <span class="nombre-jug" id="nombre-jug"></span>
+      <span class="marcador" id="marcador">0 puntos</span>
+    </div>
+    <div class="contador" id="contador">Pregunta 1 de 39</div>
+    <div class="progreso"><div class="progreso-relleno" id="progreso"></div></div>
+
+    <span class="etiqueta-tema" id="tema">Tema</span>
+    <p class="pregunta" id="pregunta">...</p>
+    <div class="opciones" id="opciones"></div>
+
+    <div class="feedback" id="feedback">
+      <span class="res" id="feedback-res"></span>
+      <span id="feedback-texto"></span>
+    </div>
+
+    <div class="pie-quiz" id="pie"></div>
+  </section>
+
+  <!-- ===== RESULTADO ===== -->
+  <section id="resultado">
+    <h1 class="titulo-grande" id="res-titulo">¡Test terminado!</h1>
+    <div class="circulo-nota" id="circulo">
+      <div class="dato">
+        <div class="grande" id="res-aciertos">0/39</div>
+        <div class="peq" id="res-pct">0%</div>
+      </div>
+    </div>
+    <p class="mensaje-final" id="res-mensaje"></p>
+    <button class="btn" onclick="reiniciar()">Jugar otra vez</button>
+  </section>
+
+</div>
+
+<script>
+/* ====== CONTENIDO (fiel a la presentación "LOS REPTILES") ====== */
+const PREGUNTAS = [
+  // ----- CARACTERÍSTICAS GENERALES -----
+  { tema:"Características generales",
+    q:"¿Qué tipo de animales son los reptiles?",
+    op:["Vertebrados terrestres o acuáticos","Invertebrados solo acuáticos","Mamíferos terrestres"], c:0,
+    exp:"Los reptiles son vertebrados terrestres o acuáticos." },
+  { tema:"Características generales",
+    q:"¿Con qué está cubierta la piel de los reptiles?",
+    op:["Con pelo","Con plumas","Con escamas"], c:2,
+    exp:"La piel de los reptiles está cubierta de escamas." },
+  { tema:"Características generales",
+    q:"La temperatura de los reptiles depende del ambiente. ¿Cómo se llaman?",
+    op:["Endotermos","Ectotermos","Homeotermos"], c:1,
+    exp:"Son ectotermos: su temperatura depende del ambiente." },
+  { tema:"Características generales",
+    q:"¿Cómo es la reproducción de los reptiles en general?",
+    op:["Asexual","Sexual y generalmente ovíparos","Siempre vivíparos"], c:1,
+    exp:"Tienen reproducción sexual y generalmente son ovíparos." },
+  { tema:"Características generales",
+    q:"¿Cómo se desplazan la mayoría de los reptiles?",
+    op:["Volando","Reptando (con o sin patas)","Solo nadando"], c:1,
+    exp:"La mayoría tienen 4 patas y se desplazan reptando, con o sin patas." },
+
+  // ----- PARTES DEL CUERPO -----
+  { tema:"Partes del cuerpo",
+    q:"¿Qué contiene la cabeza de los reptiles?",
+    op:["Las patas","Ojos, orificios nasales y boca","La cloaca"], c:1,
+    exp:"La cabeza contiene los ojos, los orificios nasales y la boca (con dientes o pico)." },
+  { tema:"Partes del cuerpo",
+    q:"¿Con qué puede estar provista la boca de los reptiles?",
+    op:["Con dientes o pico","Solo con dientes","Con branquias"], c:0,
+    exp:"La boca de los reptiles puede tener dientes o pico." },
+  { tema:"Partes del cuerpo",
+    q:"¿Cuántas patas y dedos tiene el tronco de un reptil?",
+    op:["2 patas y 3 dedos","4 patas y 5 dedos (o sin patas)","6 patas y 4 dedos"], c:1,
+    exp:"El tronco tiene 4 patas y 5 dedos (o ninguna pata)." },
+  { tema:"Partes del cuerpo",
+    q:"¿Qué pueden hacer algunos reptiles con su cola?",
+    op:["Perderla y regenerarla","Usarla para volar","Respirar por ella"], c:0,
+    exp:"Algunos reptiles pueden perder la cola y regenerarla." },
+  { tema:"Partes del cuerpo",
+    q:"Además de proteger, ¿qué evitan las escamas de los reptiles?",
+    op:["La pérdida de agua","Que vean los depredadores","Que coman"], c:0,
+    exp:"Las escamas protegen y evitan la pérdida de agua." },
+  { tema:"Partes del cuerpo",
+    q:"¿Qué es la cloaca?",
+    op:["Una escama especial","Un orificio por donde eliminan desechos y se reproducen","Un tipo de diente"], c:1,
+    exp:"La cloaca es el orificio por donde el reptil elimina desechos y se reproduce." },
+  { tema:"Partes del cuerpo",
+    q:"¿Qué órgano es el tímpano en los reptiles?",
+    op:["El órgano del olfato","El órgano del gusto","El órgano auditivo (oído)"], c:2,
+    exp:"El tímpano es el órgano auditivo de los reptiles." },
+
+  // ----- NUTRICIÓN -----
+  { tema:"Nutrición",
+    q:"¿Cómo se alimentan muchos reptiles como las serpientes y los camaleones?",
+    op:["Son carnívoros","Son herbívoros","Son filtradores"], c:0,
+    exp:"Muchos reptiles son carnívoros, como los camaleones y las serpientes." },
+  { tema:"Nutrición",
+    q:"¿Cómo se alimentan las tortugas terrestres?",
+    op:["Son carnívoras","Son herbívoras","Son omnívoras"], c:1,
+    exp:"Las tortugas terrestres son herbívoras." },
+  { tema:"Nutrición",
+    q:"¿Cómo se alimentan las tortugas marinas?",
+    op:["Son omnívoras","Son herbívoras","Son carnívoras"], c:0,
+    exp:"Las tortugas marinas son omnívoras." },
+  { tema:"Nutrición",
+    q:"¿Cuál de estos reptiles es carnívoro?",
+    op:["La tortuga terrestre","La tortuga marina","El camaleón"], c:2,
+    exp:"Los camaleones y las serpientes son ejemplos de reptiles carnívoros." },
+
+  // ----- RELACIÓN -----
+  { tema:"Relación",
+    q:"¿Qué órgano usan las serpientes y los lagartos para captar olores con la lengua?",
+    op:["El órgano de Jacobson","El tímpano","La cloaca"], c:0,
+    exp:"Usan la lengua para captar olores gracias al órgano de Jacobson, presente en serpientes y lagartos." },
+  { tema:"Relación",
+    q:"¿Para qué utilizan los reptiles la lengua principalmente?",
+    op:["Para volar","Para captar olores","Para nadar"], c:1,
+    exp:"Usan la lengua para captar olores." },
+  { tema:"Relación",
+    q:"¿Qué sentidos tienen muy bien desarrollados los reptiles?",
+    op:["El tacto y el gusto","La vista y el olfato","Solo el oído"], c:1,
+    exp:"Tienen la vista y el olfato bien desarrollados." },
+  { tema:"Relación",
+    q:"¿A qué reaccionan los reptiles?",
+    op:["A la música","A la luz, la temperatura y las vibraciones","Solo al frío"], c:1,
+    exp:"Reaccionan a la luz, la temperatura y las vibraciones." },
+
+  // ----- REPRODUCCIÓN -----
+  { tema:"Reproducción",
+    q:"¿Qué tipo de fecundación tienen los reptiles?",
+    op:["Externa","Interna","No tienen fecundación"], c:1,
+    exp:"Los reptiles tienen reproducción sexual con fecundación interna." },
+  { tema:"Reproducción",
+    q:"¿Cómo nacen la mayoría de los reptiles?",
+    op:["De huevos con cáscara (son ovíparos)","Del cuerpo de la madre (vivíparos)","De semillas"], c:0,
+    exp:"La mayoría son ovíparos: ponen huevos con cáscara." },
+  { tema:"Reproducción",
+    q:"¿Qué tienen los huevos de los reptiles que los hace distintos a los de los anfibios?",
+    op:["Cáscara","Una gelatina protectora","Branquias"], c:0,
+    exp:"Los huevos de los reptiles tienen cáscara." },
+  { tema:"Reproducción",
+    q:"¿Cómo se llaman los reptiles cuyas crías nacen del huevo dentro del cuerpo de la madre?",
+    op:["Vivíparos","Ovíparos","Ovovivíparos"], c:2,
+    exp:"Son ovovivíparos: las crías nacen del huevo dentro del cuerpo. Ejemplos: ciertos lagartos y serpientes como la víbora." },
+  { tema:"Reproducción",
+    q:"¿Cuál de estos animales es ovovivíparo?",
+    op:["La tortuga marina","El cocodrilo","La víbora"], c:2,
+    exp:"La víbora es un ejemplo de reptil ovovivíparo." },
+
+  // ----- CLASIFICACIÓN -----
+  { tema:"Clasificación",
+    q:"¿A qué grupo de reptiles pertenecen los lagartos, los camaleones y las salamanquesas?",
+    op:["Ofidios","Saurios","Quelonios"], c:1,
+    exp:"Son saurios: tienen patas y cuerpo alargado. Ejemplos: lagartos, camaleones y salamanquesas." },
+  { tema:"Clasificación",
+    q:"¿Qué tienen los saurios?",
+    op:["Caparazón","Patas y cuerpo alargado","No tienen patas"], c:1,
+    exp:"Los saurios tienen patas y cuerpo alargado." },
+  { tema:"Clasificación",
+    q:"¿Qué reptiles forman el grupo de los ofidios?",
+    op:["Las tortugas","Los cocodrilos","Las serpientes (culebras y víboras)"], c:2,
+    exp:"Los ofidios son las serpientes: culebras y víboras." },
+  { tema:"Clasificación",
+    q:"¿Cuál es la característica principal de los ofidios?",
+    op:["Tienen caparazón","No tienen patas y reptan","Tienen cuatro patas largas"], c:1,
+    exp:"Los ofidios no tienen patas y se desplazan reptando." },
+  { tema:"Clasificación",
+    q:"¿Qué reptiles tienen caparazón?",
+    op:["Los crocodilios","Los quelonios","Los saurios"], c:1,
+    exp:"Los quelonios tienen caparazón. Ejemplo: las tortugas." },
+  { tema:"Clasificación",
+    q:"¿A qué grupo pertenecen las tortugas?",
+    op:["Saurios","Ofidios","Quelonios"], c:2,
+    exp:"Las tortugas pertenecen al grupo de los quelonios." },
+  { tema:"Clasificación",
+    q:"¿A qué grupo pertenecen los cocodrilos, los caimanes y los aligátores?",
+    op:["Crocodilios","Saurios","Ofidios"], c:0,
+    exp:"Son crocodilios: cuerpo grande, fuerte y vida semiacuática." },
+  { tema:"Clasificación",
+    q:"¿Cómo es la vida de los crocodilios?",
+    op:["Solo terrestre","Solo acuática","Semiacuática"], c:2,
+    exp:"Los crocodilios tienen vida semiacuática." },
+  { tema:"Clasificación",
+    q:"¿Cómo es el cuerpo de los crocodilios?",
+    op:["Pequeño y débil","Grande y fuerte","Sin patas"], c:1,
+    exp:"Los crocodilios tienen el cuerpo grande y fuerte." },
+
+  // ----- CURIOSIDADES -----
+  { tema:"Curiosidades",
+    q:"¿Qué pueden tragar las serpientes gracias a la forma de su boca?",
+    op:["Solo presas muy pequeñas","Presas más grandes que su propia cabeza","Solo plantas"], c:1,
+    exp:"Las serpientes pueden tragar presas más grandes que su cabeza." },
+  { tema:"Curiosidades",
+    q:"¿Qué son los reptiles dentro de la evolución de los vertebrados?",
+    op:["Los vertebrados más recientes","Los primeros vertebrados realmente terrestres","Los únicos vertebrados acuáticos"], c:1,
+    exp:"Los reptiles son los primeros vertebrados realmente terrestres." },
+  { tema:"Curiosidades",
+    q:"¿Qué les permite a los huevos de los reptiles desarrollarse fuera del agua?",
+    op:["Una cáscara que protege al embrión","Una gelatina","Las branquias"], c:0,
+    exp:"Los huevos tienen una cáscara que protege al embrión fuera del agua." },
+  { tema:"Curiosidades",
+    q:"¿Qué es la muda en los reptiles?",
+    op:["Cuando hibernan","Cuando cambian periódicamente su piel","Cuando ponen huevos"], c:1,
+    exp:"La muda es cuando los reptiles cambian periódicamente su piel, porque las escamas no crecen con el cuerpo." },
+  { tema:"Curiosidades",
+    q:"¿Por qué los reptiles tienen que mudar la piel?",
+    op:["Porque les pica","Porque las escamas no crecen con el cuerpo","Porque cambian de color"], c:1,
+    exp:"Las escamas no crecen junto al cuerpo, por eso los reptiles cambian periódicamente la piel." },
+  { tema:"Curiosidades",
+    q:"¿Cómo están unidas las mandíbulas de las serpientes al cráneo?",
+    op:["Por huesos rígidos","Solo por músculo y piel","Por escamas"], c:1,
+    exp:"Las mandíbulas de las serpientes están unidas al cráneo solo mediante el músculo y la piel." },
+  { tema:"Curiosidades",
+    q:"¿Para qué les sirve a las serpientes tener las mandíbulas unidas solo por músculo y piel?",
+    op:["Para adaptar la apertura de la boca al tamaño de la presa","Para silbar","Para ver de noche"], c:0,
+    exp:"Así pueden adaptar la apertura de la boca al tamaño de la presa." },
+];
+
+/* ====== ESTADO ====== */
+let orden=[], idx=0, puntos=0, aciertos=0, bloqueado=false, nombreJug="";
+const TOTAL=PREGUNTAS.length;
+const PUNTOS_ACIERTO=10;
+
+const $=id=>document.getElementById(id);
+
+function barajar(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+function empezar(){
+  const inp=$('nombre');
+  const val=inp.value.trim();
+  if(val===""){
+    inp.classList.add('error');
+    $('aviso-nombre').style.display='block';
+    inp.focus();
+    setTimeout(()=>inp.classList.remove('error'),400);
+    return;
+  }
+  nombreJug=val;
+  orden = barajar([...Array(TOTAL).keys()]);
+  idx=0; puntos=0; aciertos=0;
+  $('nombre-jug').textContent = nombreJug;
+  $('inicio').style.display='none';
+  $('resultado').style.display='none';
+  $('quiz').style.display='block';
+  mostrar();
+}
+
+function mostrar(){
+  bloqueado=false;
+  const p = PREGUNTAS[ orden[idx] ];
+  $('contador').textContent = `Pregunta ${idx+1} de ${TOTAL}`;
+  $('marcador').textContent = `${puntos} puntos`;
+  $('progreso').style.width = ((idx)/TOTAL*100)+'%';
+  $('tema').textContent = p.tema;
+  $('pregunta').textContent = p.q;
+
+  const indices = barajar([...Array(p.op.length).keys()]);
+  const cont = $('opciones'); cont.innerHTML='';
+  indices.forEach(i=>{
+    const btn=document.createElement('button');
+    btn.className='opcion';
+    btn.textContent=p.op[i];
+    btn.dataset.correcta = (i===p.c) ? "1":"0";
+    btn.onclick=()=>responder(btn);
+    cont.appendChild(btn);
+  });
+
+  $('feedback').style.display='none';
+  $('feedback').className='feedback';
+  $('pie').innerHTML='';
+}
+
+function responder(btn){
+  if(bloqueado) return;
+  bloqueado=true;
+  const p = PREGUNTAS[ orden[idx] ];
+  const acierto = btn.dataset.correcta==="1";
+
+  document.querySelectorAll('.opcion').forEach(o=>{
+    o.classList.add('bloqueada');
+    if(o.dataset.correcta==="1"){ o.classList.add('correcta'); }
+  });
+  if(!acierto){ btn.classList.add('incorrecta'); }
+
+  const fb=$('feedback');
+  if(acierto){
+    puntos += PUNTOS_ACIERTO; aciertos++;
+    $('marcador').textContent = `${puntos} puntos`;
+    $('marcador').classList.remove('latido'); void $('marcador').offsetWidth; $('marcador').classList.add('latido');
+    fb.className='feedback ok'; $('feedback-res').textContent='¡Correcto!';
+  }else{
+    fb.className='feedback mal'; $('feedback-res').textContent='No es correcta';
+  }
+  $('feedback-texto').textContent = p.exp;
+  fb.style.display='block';
+
+  const btnSig=document.createElement('button');
+  btnSig.className='btn';
+  btnSig.textContent = (idx+1<TOTAL) ? 'Siguiente' : 'Ver resultado';
+  btnSig.onclick=siguiente;
+  $('pie').appendChild(btnSig);
+}
+
+function siguiente(){
+  idx++;
+  if(idx<TOTAL){ mostrar(); }
+  else{ terminar(); }
+}
+
+function terminar(){
+  $('progreso').style.width='100%';
+  $('quiz').style.display='none';
+  $('resultado').style.display='block';
+  const pct = Math.round(aciertos/TOTAL*100);
+  $('res-aciertos').textContent = `${aciertos}/${TOTAL}`;
+  $('res-pct').textContent = `${pct}% de aciertos`;
+
+  const circ=$('circulo');
+  let a=0; const objetivo=pct*3.6;
+  const intv=setInterval(()=>{
+    a+=objetivo/30;
+    if(a>=objetivo){a=objetivo;clearInterval(intv);}
+    circ.style.setProperty('--ang', a+'deg');
+  },18);
+
+  let titulo, msg;
+  if(pct>=90){titulo=`¡Eres un experto en reptiles, ${nombreJug}!`; msg='Casi perfecto. ¡Enhorabuena!';}
+  else if(pct>=70){titulo=`¡Muy bien, ${nombreJug}!`; msg='Has aprendido mucho sobre los reptiles.';}
+  else if(pct>=50){titulo=`¡Buen trabajo, ${nombreJug}!`; msg='Vas por buen camino. Repasa y vuelve a intentarlo.';}
+  else{titulo=`¡A seguir practicando, ${nombreJug}!`; msg='Repasa el tema y juega otra vez para mejorar.';}
+  $('res-titulo').textContent=titulo;
+  $('res-mensaje').textContent=`${msg} Conseguiste ${puntos} puntos.`;
+}
+
+function reiniciar(){
+  $('resultado').style.display='none';
+  $('inicio').style.display='block';
+  $('nombre').value=nombreJug;
+}
+
+/* ====== motas decorativas ====== */
+(function(){
+  const n=14;
+  for(let i=0;i<n;i++){
+    const b=document.createElement('div');
+    b.className='burbuja';
+    const size=8+Math.random()*34;
+    b.style.width=size+'px'; b.style.height=size+'px';
+    b.style.left=(Math.random()*100)+'vw';
+    b.style.animationDuration=(9+Math.random()*12)+'s';
+    b.style.animationDelay=(Math.random()*10)+'s';
+    document.body.appendChild(b);
+  }
+})();
+</script>
+</body>
+</html>
